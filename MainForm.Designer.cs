@@ -40,6 +40,7 @@
             Name = "MainForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Flappy Bird";
+            Paint += MainForm_Paint;
             ResumeLayout(false);
         }
 
