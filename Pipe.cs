@@ -10,12 +10,24 @@
 
         public Rectangle TopRect => new Rectangle((int)X, 0, Width, GapY);
         public Rectangle BottomRect => new Rectangle((int)X, GapY + GapHeight, Width, groundY - (GapY + GapHeight));
+        public bool IsOffScreen => X + Width < 0;
 
         public Pipe(float x, int gapY, int groundY)
         {
             X = x;
             GapY = gapY;
             this.groundY = groundY;
+        }
+
+        public void Move(float speed)
+        {
+            X -= speed;
+        }
+
+        public void Reset(float x, int gapY)
+        {
+            X = x;
+            GapY = gapY;
         }
 
         public void Draw(Graphics g)

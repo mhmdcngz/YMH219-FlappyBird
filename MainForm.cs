@@ -3,15 +3,20 @@ namespace YMH219_FlappyBird
     public partial class MainForm : Form
     {
         private const float Gravity = 0.5f;
+        private const float PipeSpeed = 3f;
+        private const int PipeSpacing = 240;
+
+        private readonly Random random = new Random();
         private readonly Bird bird;
         private readonly List<Pipe> pipes = new List<Pipe>();
+
         public MainForm()
         {
             InitializeComponent();
             DoubleBuffered = true;
             bird = new Bird(80, 250);
-            pipes.Add(new Pipe(250, 200, ClientSize.Height));
-            pipes.Add(new Pipe(470, 300, ClientSize.Height));
+            pipes.Add(new Pipe(ClientSize.Width, 200, ClientSize.Height));
+            pipes.Add(new Pipe(ClientSize.Width + PipeSpacing, 300, ClientSize.Height));
 
             gameTimer.Start();
         }
@@ -31,6 +36,18 @@ namespace YMH219_FlappyBird
         private void gameTimer_Tick(object sender, EventArgs e)
         {
             bird.Update(Gravity);
+
+            foreach (Pipe pipe in pipes)
+            {
+                pipe.Move(PipeSpeed);
+
+                if (pipe.IsOffScreen)
+                {
+                    float newX = pipe.X + pipes.Count * PipeSpacing;
+                    int newGapY = random.Next(50, ClientSize.Height - Pipe.GapHeight - 50);
+                    pipe.Reset(newX, newGapY);
+                }
+            }
 
             Invalidate();
         }
