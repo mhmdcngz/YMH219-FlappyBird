@@ -4,6 +4,7 @@
     {
         public const int Width = 34;
         public const int Height = 24;
+        private const float FlapStrength = -8f;
 
         public float X { get; private set; }
         public float Y { get; private set; }
@@ -17,6 +18,11 @@
             X = x;
             Y = y;
             Velocity = 0;
+        }
+
+        public void Flap()
+        {
+            Velocity = FlapStrength;
         }
 
         public void Draw(Graphics g)

@@ -48,6 +48,7 @@
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Flappy Bird";
             Paint += MainForm_Paint;
+            KeyDown += MainForm_KeyDown;
             ResumeLayout(false);
         }
 
