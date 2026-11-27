@@ -3,7 +3,10 @@
     public class Game
     {
         private const float Gravity = 0.5f;
-        private const float PipeSpeed = 3f;
+        private const float StartSpeed = 3f;
+        private const float SpeedStep = 0.5f;
+        private const float MaxSpeed = 7f;
+        private const int PointsPerLevel = 5;
         private const int PipeSpacing = 240;
         private const int GroundHeight = 60;
         private const int BirdStartX = 80;
@@ -19,6 +22,11 @@
 
         public GameState State { get; private set; } = GameState.Ready;
         public int Score { get; private set; }
+        public int HighScore { get; private set; }
+        public float Speed { get; private set; } = StartSpeed;
+
+        private readonly HighScoreStore highScoreStore = new HighScoreStore();
+        private bool highScoreSaveFailed;
 
         public Game(int width, int height)
         {
@@ -29,6 +37,8 @@
 
             pipes.Add(new Pipe(width, 200, groundY));
             pipes.Add(new Pipe(width + PipeSpacing, 300, groundY));
+
+            HighScore = highScoreStore.Load();
         }
 
         public void Restart()
@@ -41,6 +51,8 @@
             }
 
             Score = 0;
+            Speed = StartSpeed;
+            highScoreSaveFailed = false;
             State = GameState.Ready;
         }
 
@@ -74,12 +86,13 @@
 
             foreach (Pipe pipe in pipes)
             {
-                pipe.Move(PipeSpeed);
+                pipe.Move(Speed);
 
                 if (!pipe.Passed && pipe.X + Pipe.Width < bird.X)
                 {
                     pipe.Passed = true;
                     Score++;
+                    Speed = Math.Min(StartSpeed + (Score / PointsPerLevel) * SpeedStep, MaxSpeed);
                 }
 
                 if (pipe.IsOffScreen)
@@ -92,6 +105,16 @@
             if (HasCollision())
             {
                 State = GameState.GameOver;
+                UpdateHighScore();
+            }
+        }
+
+        private void UpdateHighScore()
+        {
+            if (Score > HighScore)
+            {
+                HighScore = Score;
+                highScoreSaveFailed = !highScoreStore.Save(HighScore);
             }
         }
 
@@ -132,6 +155,8 @@
             SizeF scoreSize = g.MeasureString(scoreText, bigFont);
             g.DrawString(scoreText, bigFont, Brushes.White, (width - scoreSize.Width) / 2, 20);
 
+            g.DrawString("En iyi: " + HighScore, smallFont, Brushes.White, 10, 10);
+
             if (State == GameState.Ready)
             {
                 string hint = "Başlamak için Space";
@@ -153,6 +178,13 @@
                 string restartHint = "Yeniden başlamak için R";
                 SizeF restartSize = g.MeasureString(restartHint, smallFont);
                 g.DrawString(restartHint, smallFont, Brushes.White, (width - restartSize.Width) / 2, y + size.Height + 10);
+
+                if (highScoreSaveFailed)
+                {
+                    string warning = "En yüksek skor kaydedilemedi";
+                    SizeF warningSize = g.MeasureString(warning, smallFont);
+                    g.DrawString(warning, smallFont, Brushes.DarkRed, (width - warningSize.Width) / 2, y + size.Height + 40);
+                }
             }
         }
     }
