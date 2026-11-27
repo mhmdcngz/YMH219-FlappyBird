@@ -31,6 +31,10 @@ namespace YMH219_FlappyBird
             {
                 game.Flap();
             }
+            else if (e.KeyCode == Keys.R)
+            {
+                game.Restart();
+            }
         }
     }
 }

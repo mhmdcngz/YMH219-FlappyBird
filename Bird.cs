@@ -20,6 +20,12 @@
             Velocity = 0;
         }
 
+        public void Reset(float y)
+        {
+            Y = y;
+            Velocity = 0;
+        }
+
         public void Flap()
         {
             Velocity = FlapStrength;

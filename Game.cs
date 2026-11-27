@@ -6,6 +6,8 @@
         private const float PipeSpeed = 3f;
         private const int PipeSpacing = 240;
         private const int GroundHeight = 60;
+        private const int BirdStartX = 80;
+        private const int BirdStartY = 250;
 
         private readonly int width;
         private readonly int groundY;
@@ -13,8 +15,9 @@
         private readonly Bird bird;
         private readonly List<Pipe> pipes = new List<Pipe>();
         private readonly Font bigFont = new Font("Segoe UI", 32, FontStyle.Bold);
+        private readonly Font smallFont = new Font("Segoe UI", 14, FontStyle.Bold);
 
-        public GameState State { get; private set; } = GameState.Playing;
+        public GameState State { get; private set; } = GameState.Ready;
         public int Score { get; private set; }
 
         public Game(int width, int height)
@@ -22,14 +25,37 @@
             this.width = width;
             groundY = height - GroundHeight;
 
-            bird = new Bird(80, 250);
+            bird = new Bird(BirdStartX, BirdStartY);
 
             pipes.Add(new Pipe(width, 200, groundY));
             pipes.Add(new Pipe(width + PipeSpacing, 300, groundY));
         }
 
+        public void Restart()
+        {
+            bird.Reset(BirdStartY);
+
+            for (int i = 0; i < pipes.Count; i++)
+            {
+                pipes[i].Reset(width + i * PipeSpacing, RandomGapY());
+            }
+
+            Score = 0;
+            State = GameState.Ready;
+        }
+
+        private int RandomGapY()
+        {
+            return random.Next(50, groundY - Pipe.GapHeight - 50);
+        }
+
         public void Flap()
         {
+            if (State == GameState.Ready)
+            {
+                State = GameState.Playing;
+            }
+
             if (State == GameState.Playing)
             {
                 bird.Flap();
@@ -59,8 +85,7 @@
                 if (pipe.IsOffScreen)
                 {
                     float newX = pipe.X + pipes.Count * PipeSpacing;
-                    int newGapY = random.Next(50, groundY - Pipe.GapHeight - 50);
-                    pipe.Reset(newX, newGapY);
+                    pipe.Reset(newX, RandomGapY());
                 }
             }
 
@@ -107,6 +132,13 @@
             SizeF scoreSize = g.MeasureString(scoreText, bigFont);
             g.DrawString(scoreText, bigFont, Brushes.White, (width - scoreSize.Width) / 2, 20);
 
+            if (State == GameState.Ready)
+            {
+                string hint = "Başlamak için Space";
+                SizeF hintSize = g.MeasureString(hint, smallFont);
+                g.DrawString(hint, smallFont, Brushes.White, (width - hintSize.Width) / 2, groundY / 2 + 40);
+            }
+
             if(State == GameState.GameOver)
             {
                 string text = "Game Over";
@@ -117,6 +149,10 @@
                 float y = (groundY - size.Height) / 2;
 
                 g.DrawString(text, bigFont, Brushes.White, x, y);
+
+                string restartHint = "Yeniden başlamak için R";
+                SizeF restartSize = g.MeasureString(restartHint, smallFont);
+                g.DrawString(restartHint, smallFont, Brushes.White, (width - restartSize.Width) / 2, y + size.Height + 10);
             }
         }
     }
