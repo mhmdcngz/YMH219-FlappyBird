@@ -24,5 +24,12 @@
             g.FillEllipse(Brushes.Gold, Bounds);
             g.DrawEllipse(Pens.DarkOrange, Bounds);
         }
+
+        public void Update(float gravity)
+        {
+            Velocity += gravity;
+
+            Y += Velocity;
+        }
     }
 }
