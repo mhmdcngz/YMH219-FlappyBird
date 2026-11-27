@@ -12,6 +12,11 @@
         public Rectangle BottomRect => new Rectangle((int)X, GapY + GapHeight, Width, groundY - (GapY + GapHeight));
         public bool IsOffScreen => X + Width < 0;
 
+        public bool Hits(Rectangle r)
+        {
+            return TopRect.IntersectsWith(r) || BottomRect.IntersectsWith(r);
+        }
+
         public Pipe(float x, int gapY, int groundY)
         {
             X = x;
