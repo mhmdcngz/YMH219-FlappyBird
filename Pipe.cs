@@ -7,6 +7,7 @@
         private readonly int groundY;
         public float X { get; private set; }
         public int GapY { get; private set; }
+        public bool Passed { get; set; }
 
         public Rectangle TopRect => new Rectangle((int)X, 0, Width, GapY);
         public Rectangle BottomRect => new Rectangle((int)X, GapY + GapHeight, Width, groundY - (GapY + GapHeight));
@@ -33,6 +34,7 @@
         {
             X = x;
             GapY = gapY;
+            Passed = false;
         }
 
         public void Draw(Graphics g)

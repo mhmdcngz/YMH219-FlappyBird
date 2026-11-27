@@ -15,6 +15,7 @@
         private readonly Font bigFont = new Font("Segoe UI", 32, FontStyle.Bold);
 
         public GameState State { get; private set; } = GameState.Playing;
+        public int Score { get; private set; }
 
         public Game(int width, int height)
         {
@@ -48,6 +49,12 @@
             foreach (Pipe pipe in pipes)
             {
                 pipe.Move(PipeSpeed);
+
+                if (!pipe.Passed && pipe.X + Pipe.Width < bird.X)
+                {
+                    pipe.Passed = true;
+                    Score++;
+                }
 
                 if (pipe.IsOffScreen)
                 {
@@ -95,6 +102,10 @@
             g.FillRectangle(Brushes.SaddleBrown, 0, groundY, width, GroundHeight);
 
             bird.Draw(g);
+
+            string scoreText = Score.ToString();
+            SizeF scoreSize = g.MeasureString(scoreText, bigFont);
+            g.DrawString(scoreText, bigFont, Brushes.White, (width - scoreSize.Width) / 2, 20);
 
             if(State == GameState.GameOver)
             {
