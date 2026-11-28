@@ -2,15 +2,14 @@ namespace YMH219_FlappyBird
 {
     internal static class Program
     {
-        /// <summary>
-        ///  The main entry point for the application.
-        /// </summary>
+        // Uygulamanın giriş noktası.
         [STAThread]
         static void Main()
         {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
+            // Yüksek DPI, varsayılan yazı tipi gibi uygulama ayarlarını yapar.
             ApplicationConfiguration.Initialize();
+
+            // Ana pencereyi açar; pencere kapanınca uygulama sonlanır.
             Application.Run(new MainForm());
         }
     }
